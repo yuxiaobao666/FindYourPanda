@@ -372,32 +372,31 @@
     .detail-avatar:hover { border-color: var(--primary-light); box-shadow: var(--shadow-md); transform: scale(1.04); }
     .detail-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .detail-avatar .avatar-placeholder { font-size: 3rem; color: #d6cec0; }
-    /* 「见过」标签：放在名字旁的标签行里，不压头像 */
-    .seen-chip {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 1px 9px; border-radius: var(--radius-lg);
-      font-size: 0.62rem; font-weight: 600; line-height: 1.7;
-      border: 1px solid var(--border); cursor: pointer;
-      user-select: none; transition: 0.18s;
-      background: var(--bg); color: var(--text-muted);
-    }
-    .seen-chip:hover { transform: translateY(-1px); }
-    .seen-chip.seen { background: #fdf5e2; color: #b08030; border-color: #f0dba0; }
-    .seen-chip.not-seen { background: var(--bg); color: var(--text-muted); border-color: var(--border); }
+    /* 「见过」标签：与状态标签同款样式，紧挨名字右侧 */
+    .detail-name-area .name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .detail-name-area .name-row .tag { cursor: pointer; user-select: none; transition: 0.18s; }
+    .detail-name-area .name-row .tag:hover { transform: translateY(-1px); }
 
     .detail-name-area { flex: 1; min-width: 120px; }
     .detail-name-area .panda-name { font-size: 1.45rem; font-weight: 700; color: var(--primary); line-height: 1.2; }
     .detail-name-area .panda-alias { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
     .detail-name-area .panda-age { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
     .detail-name-area .panda-tags { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 6px; }
-    .detail-name-area .panda-tags .tag {
-      display: inline-block; padding: 2px 12px; border-radius: var(--radius-lg);
+    .detail-name-area .tag {
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      padding: 2px 12px; border-radius: var(--radius-lg);
       font-size: 0.72rem; font-weight: 500; background: var(--bg); color: var(--text-muted);
+      white-space: nowrap; line-height: 1.5; vertical-align: middle;
     }
-    .detail-name-area .panda-tags .tag.female { background: var(--pink-tag-bg); color: var(--pink-tag-fg); }
-    .detail-name-area .panda-tags .tag.male { background: var(--blue-tag-bg); color: var(--blue-tag-fg); }
-    .detail-name-area .panda-tags .tag.complete { background: #d4e8d4; color: #1a5a2a; }
-    .detail-name-area .panda-tags .tag.incomplete { background: #fef3d6; color: #8a7020; }
+    /* 标签内的表情符号用固定字号，避免不同字形把行高撑高 */
+    .detail-name-area .tag .tag-emoji { font-size: 0.92em; line-height: 1; }
+    .detail-name-area .tag.female { background: var(--pink-tag-bg); color: var(--pink-tag-fg); }
+    .detail-name-area .tag.male { background: var(--blue-tag-bg); color: var(--blue-tag-fg); }
+    .detail-name-area .tag.complete { background: #d4e8d4; color: #1a5a2a; }
+    .detail-name-area .tag.incomplete { background: #fef3d6; color: #8a7020; }
+    .detail-name-area .tag.seen { background: #fdf5e2; color: #b08030; }
+    .detail-name-area .tag.not-seen { background: var(--bg); color: var(--text-muted); }
+    .detail-name-area .tag.pandastar { background: #f0e6d8; color: #a08060; }
 
     .detail-top-actions { display: flex; gap: 8px; flex-shrink: 0; margin-left: auto; }
     .detail-top-actions .relation-btn {
@@ -780,8 +779,9 @@
       .detail-name-area .panda-name { font-size: 1.2rem; }
       .detail-name-area .panda-alias { font-size: 0.75rem; margin-left: 3px; }
       .detail-name-area .panda-age { font-size: 0.7rem; margin-top: 0; }
+      .detail-name-area .name-row { gap: 4px; }
       .detail-name-area .panda-tags { gap: 3px 4px; margin-top: 2px; }
-      .detail-name-area .panda-tags .tag { font-size: 0.6rem; padding: 0 8px; }
+      .detail-name-area .tag { font-size: 0.6rem; padding: 0 8px; }
       .detail-name-area { min-width: 0; }
       .detail-top-actions { margin-left: 0; flex-shrink: 0; }
       .detail-top-actions .relation-btn { font-size: 0.65rem; padding: 3px 10px; }
@@ -816,10 +816,9 @@
 
     @media (max-width: 400px) {
       .detail-avatar { width: 56px; height: 56px; border-radius: 12px; font-size: 1.6rem; }
-      .seen-chip { font-size: 0.52rem; padding: 0 6px; }
       .detail-name-area .panda-name { font-size: 1rem; }
       .detail-name-area .panda-alias { font-size: 0.65rem; }
-      .detail-name-area .panda-tags .tag { font-size: 0.5rem; padding: 0 6px; }
+      .detail-name-area .tag { font-size: 0.5rem; padding: 0 6px; }
       .detail-top-actions .relation-btn { font-size: 0.55rem; padding: 2px 8px; }
       .detail-top { gap: 6px; padding: 0 0 8px 0; }
     }
@@ -1274,6 +1273,26 @@
     }
   }
 
+  // 编辑密码保存在本地，输入一次后长期有效（密码错误会自动清除并要求重输）
+  const WRITE_TOKEN_KEY = 'panda_write_token';
+  function getWriteToken() {
+    let t = '';
+    try { t = localStorage.getItem(WRITE_TOKEN_KEY) || ''; } catch (e) {}
+    if (!t) {
+      // 兼容旧版本存在 sessionStorage 里的密码
+      try {
+        const legacy = sessionStorage.getItem(WRITE_TOKEN_KEY);
+        if (legacy) { setWriteToken(legacy); sessionStorage.removeItem(WRITE_TOKEN_KEY); t = legacy; }
+      } catch (e) {}
+    }
+    return t;
+  }
+  function setWriteToken(t) { try { localStorage.setItem(WRITE_TOKEN_KEY, t); } catch (e) {} }
+  function clearWriteToken() {
+    try { localStorage.removeItem(WRITE_TOKEN_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(WRITE_TOKEN_KEY); } catch (e) {}
+  }
+
   async function pushCloudData(token) {
     if (!CLOUD_ENABLED) return { skipped: true };
     const res = await fetch(CLOUD_API_URL, {
@@ -1337,7 +1356,7 @@
       setStatus('💾 ' + pandas.length + ' 条已保存');
       return;
     }
-    const token = sessionStorage.getItem('panda_write_token');
+    const token = getWriteToken();
     if (!token) {
       setStatus('💾 本地已保存（下次编辑时同步云端）');
       return;
@@ -1347,7 +1366,7 @@
       setStatus('☁️ ' + pandas.length + ' 条已同步到云端');
     } catch (e) {
       if (e.code === 401) {
-        sessionStorage.removeItem('panda_write_token');
+        clearWriteToken();
         setStatus('❌ 密码错误，仅本地保存');
       } else {
         setStatus('📴 网络异常，已保存到本地');
@@ -2235,50 +2254,44 @@
 
   function calcAge(birthdayStr) {
     if (!birthdayStr || birthdayStr.trim() === '') return null;
-    const isStandard = /^\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/.test(birthdayStr);
-    if (!isStandard) {
-      const yearMatch = birthdayStr.match(/^(\d{4})/);
-      if (yearMatch) {
-        const year = parseInt(yearMatch[1]);
-        const birth = new Date(year, 8, 1);
-        if (isNaN(birth.getTime())) return null;
-        const now = new Date();
-        let years = now.getFullYear() - birth.getFullYear();
-        let months = now.getMonth() - birth.getMonth();
-        if (months < 0) { years--; months += 12; }
-        if (years < 0) return null;
-        if (years === 0 && months === 0) return '不到1个月';
-        let parts = [];
-        if (years > 0) parts.push(years + '岁');
-        if (months > 0) parts.push(months + '个月');
-        return parts.join('') || (years + '岁');
-      }
-      return null;
+    const raw = birthdayStr.trim().replace(/\s+/g, '');
+    // 生日精度：日 / 月 / 年。非「日」精度的年龄加「约」字
+    const dayMatch = raw.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+    const monthMatch = raw.match(/^(\d{4})[-\/.](\d{1,2})$/);
+    const yearOnly = raw.match(/^(\d{4})$/);
+    let year, month, day, robust = true;
+
+    if (dayMatch) {
+      year = +dayMatch[1]; month = +dayMatch[2] - 1; day = +dayMatch[3]; robust = false;
+    } else if (monthMatch) {
+      // 只有年月 → 视同当月 1 日
+      year = +monthMatch[1]; month = +monthMatch[2] - 1; day = 1; robust = true;
+    } else if (yearOnly) {
+      // 只有年份 → 视同当年 9 月 1 日
+      year = +yearOnly[1]; month = 8; day = 1; robust = true;
+    } else {
+      // 兜底：交给 Date 解析
+      const d = new Date(birthdayStr);
+      if (isNaN(d.getTime())) return null;
+      year = d.getFullYear(); month = d.getMonth(); day = d.getDate(); robust = false;
     }
-    let year = null, month = null, day = null;
-    const cleaned = birthdayStr.replace(/\s+/g, '');
-    let match = cleaned.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-    if (match) { year = parseInt(match[1]); month = parseInt(match[2])-1; day = parseInt(match[3]); }
-    if (!match) {
-      try { const d = new Date(birthdayStr);
-        if (!isNaN(d.getTime())) { year = d.getFullYear(); month = d.getMonth(); day = d.getDate(); } } catch(e) {} }
-    if (year === null || isNaN(year)) return null;
-    if (month === null || isNaN(month)) month = 5;
-    if (day === null || isNaN(day)) day = 30;
+    if (isNaN(year)) return null;
     month = Math.max(0, Math.min(11, month));
-    day = Math.max(1, Math.min(30, day));
+    day = Math.max(1, Math.min(31, day));
     const birth = new Date(year, month, day);
     if (isNaN(birth.getTime())) return null;
     const now = new Date();
     let years = now.getFullYear() - birth.getFullYear();
     let months = now.getMonth() - birth.getMonth();
+    if (now.getDate() < birth.getDate()) months--;
     if (months < 0) { years--; months += 12; }
     if (years < 0) return null;
     if (years === 0 && months === 0) return '不到1个月';
     let parts = [];
     if (years > 0) parts.push(years + '岁');
     if (months > 0) parts.push(months + '个月');
-    return parts.join('') || (years + '岁');
+    const text = parts.join('') || (years + '岁');
+    return (robust ? '约' : '') + text;
   }
 
   function getAgeGroup(birthdayStr) {
@@ -3362,14 +3375,14 @@
     }
     const aliasDisplay = p.alias ? '（' + p.alias + '）' : '';
     const statusClass = p.isComplete ? 'complete' : 'incomplete';
-    const statusLabel = p.isComplete ? '✅ 已完善' : '🟡 待补充';
+    const statusLabel = p.isComplete ? '<span class="tag-emoji">✅</span>已完善' : '<span class="tag-emoji">🟡</span>待补充';
     const seenLabel = p.hasSeen ? '👀 已见过' : '🙈 未见过';
 
     const photoHtml = p.photo
       ? `<img id="detailAvatarImg" src="${p.photo}" alt="${p.name}" />`
       : `<span class="avatar-placeholder">🐼</span>`;
     const seenBadgeClass = p.hasSeen ? 'seen' : 'not-seen';
-    const seenBadgeText = p.hasSeen ? '👀 已见过' : '👀 未见过';
+    const seenBadgeText = p.hasSeen ? '<span class="tag-emoji">👀</span>已见过' : '<span class="tag-emoji">🙈</span>未见过';
 
     let topHtml = `
       <div class="detail-top">
@@ -3377,16 +3390,16 @@
           ${photoHtml}
         </div>
         <div class="detail-name-area">
-          <div>
+          <div class="name-row">
             <span class="panda-name">${p.name}</span>
             <span class="panda-alias">${aliasDisplay}</span>
+            <span class="tag ${seenBadgeClass}" id="detailSeenBadge">${seenBadgeText}</span>
           </div>
           ${ageStr ? `<div class="panda-age">${ageStr}</div>` : ''}
           <div class="panda-tags">
             <span class="tag ${p.gender === '雌性' ? 'female' : (p.gender === '雄性' ? 'male' : '')}">${p.gender || '未知'}</span>
             <span class="tag ${statusClass}">${statusLabel}</span>
-            <span class="seen-chip ${seenBadgeClass}" id="detailSeenBadge">${seenBadgeText}</span>
-            ${isPandastar ? '<span class="tag" style="background:#f0e6d8;color:#a08060;">🕊️ 潘达星</span>' : ''}
+            ${isPandastar ? '<span class="tag pandastar"><span class="tag-emoji">🕊️</span>潘达星</span>' : ''}
           </div>
         </div>
         <div class="detail-top-actions">
@@ -4092,11 +4105,11 @@
   }
 
   function handleEditSave(p, isNew, orgInput, locInput, motherId, fatherId, motherName, fatherName, isComplete, hasSeen) {
-    // 编辑保存时才要求输入密码
-    if (CLOUD_ENABLED && !sessionStorage.getItem('panda_write_token')) {
-      const token = prompt('请输入编辑密码（用于同步到云端）：');
+    // 密码只需输入一次，之后自动记忆
+    if (CLOUD_ENABLED && !getWriteToken()) {
+      const token = prompt('请输入编辑密码（用于同步到云端，只需输入一次）：');
       if (!token) { setStatus('💾 已取消保存'); return; }
-      sessionStorage.setItem('panda_write_token', token);
+      setWriteToken(token);
     }
     const name = document.getElementById('editName').value.trim();
     if (!name) { alert('请填写熊猫名字'); return; }
