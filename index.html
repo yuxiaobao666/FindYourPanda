@@ -372,18 +372,18 @@
     .detail-avatar:hover { border-color: var(--primary-light); box-shadow: var(--shadow-md); transform: scale(1.04); }
     .detail-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .detail-avatar .avatar-placeholder { font-size: 3rem; color: #d6cec0; }
-    .detail-avatar .seen-badge-overlay {
-      position: absolute; bottom: 4px; right: 4px;
-      background: rgba(255,255,255,0.95); border-radius: var(--radius-lg);
-      padding: 2px 10px; font-size: 0.6rem; font-weight: 600;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-      border: 1px solid #e8dcc8;
-      display: flex; align-items: center; gap: 3px;
-      cursor: pointer; user-select: none; transition: 0.18s; line-height: 1.6;
+    /* 「见过」标签：放在名字旁的标签行里，不压头像 */
+    .seen-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 9px; border-radius: var(--radius-lg);
+      font-size: 0.62rem; font-weight: 600; line-height: 1.7;
+      border: 1px solid var(--border); cursor: pointer;
+      user-select: none; transition: 0.18s;
+      background: var(--bg); color: var(--text-muted);
     }
-    .detail-avatar .seen-badge-overlay:hover { transform: scale(1.08); }
-    .detail-avatar .seen-badge-overlay.seen { background: #fdf5e2; color: #b08030; border-color: #f0dba0; }
-    .detail-avatar .seen-badge-overlay.not-seen { background: var(--bg); color: var(--text-muted); border-color: var(--border); }
+    .seen-chip:hover { transform: translateY(-1px); }
+    .seen-chip.seen { background: #fdf5e2; color: #b08030; border-color: #f0dba0; }
+    .seen-chip.not-seen { background: var(--bg); color: var(--text-muted); border-color: var(--border); }
 
     .detail-name-area { flex: 1; min-width: 120px; }
     .detail-name-area .panda-name { font-size: 1.45rem; font-weight: 700; color: var(--primary); line-height: 1.2; }
@@ -775,7 +775,7 @@
       .filter-group .label { font-size: 0.75rem; }
       .detail-top { flex-wrap: nowrap; gap: 10px; padding: 2px 0 10px 0; margin-bottom: 12px; }
       .detail-avatar { width: 68px; height: 68px; border-radius: 16px; font-size: 2rem; }
-      .detail-avatar .seen-badge-overlay { font-size: 0.5rem; padding: 0 6px; bottom: 1px; right: 1px; line-height: 1.5; }
+      .seen-chip { font-size: 0.58rem; padding: 1px 7px; }
       .detail-avatar .avatar-placeholder { font-size: 2.2rem; }
       .detail-name-area .panda-name { font-size: 1.2rem; }
       .detail-name-area .panda-alias { font-size: 0.75rem; margin-left: 3px; }
@@ -816,7 +816,7 @@
 
     @media (max-width: 400px) {
       .detail-avatar { width: 56px; height: 56px; border-radius: 12px; font-size: 1.6rem; }
-      .detail-avatar .seen-badge-overlay { font-size: 0.4rem; padding: 0 4px; bottom: 0px; right: 0px; }
+      .seen-chip { font-size: 0.52rem; padding: 0 6px; }
       .detail-name-area .panda-name { font-size: 1rem; }
       .detail-name-area .panda-alias { font-size: 0.65rem; }
       .detail-name-area .panda-tags .tag { font-size: 0.5rem; padding: 0 6px; }
@@ -913,8 +913,8 @@
       box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
     }
     .crop-stage:active { cursor: grabbing; }
-    .crop-stage img {
-      position: absolute; top: 0; left: 0;
+    .crop-stage canvas {
+      position: absolute; top: 0; left: 0; display: block;
       transform-origin: 0 0; pointer-events: none;
       max-width: none; -webkit-user-drag: none; user-select: none;
     }
@@ -1488,7 +1488,7 @@
         </div>
         <div class="crop-stage-wrap">
           <div class="crop-stage" id="cropStage">
-            <img id="cropImage" alt="待裁剪图片" />
+            <canvas id="cropCanvas"></canvas>
             <div class="crop-mask"></div>
           </div>
         </div>
@@ -1505,19 +1505,50 @@
     document.body.appendChild(div);
   }
 
+  // 把文件解码成一块「已按 EXIF 方向摆正」的画布。
+  // 预览与裁剪共用同一块像素，避免手机照片出现「选了 A 区域却存了 B 区域」
+  async function prepareCropCanvas(file, maxSide) {
+    let src = null, w = 0, h = 0;
+    if (window.createImageBitmap) {
+      try {
+        src = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        w = src.width;
+        h = src.height;
+      } catch (e) { src = null; }
+    }
+    if (!src) {
+      const url = URL.createObjectURL(file);
+      const img = await loadImageFromSrc(url);
+      URL.revokeObjectURL(url);
+      src = img;
+      w = img.naturalWidth || img.width;
+      h = img.naturalHeight || img.height;
+    }
+    // 大图先降采样，既省内存也避免手机端卡顿（最终头像只有 640px）
+    const k = Math.min(1, maxSide / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * k));
+    canvas.height = Math.max(1, Math.round(h * k));
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+    if (src.close) { try { src.close(); } catch (e) {} }
+    return canvas;
+  }
+
   function applyCropTransform() {
     const s = _cropState;
     if (!s) return;
     const scale = s.baseScale * s.zoom;
-    const dw = s.image.naturalWidth * scale;
-    const dh = s.image.naturalHeight * scale;
+    const dw = s.source.width * scale;
+    const dh = s.source.height * scale;
     // 约束：图片必须完整覆盖裁剪框，不能露出空白
     s.ox = Math.min(0, Math.max(s.C - dw, s.ox));
     s.oy = Math.min(0, Math.max(s.C - dh, s.oy));
-    const img = document.getElementById('cropImage');
-    img.style.width = dw + 'px';
-    img.style.height = dh + 'px';
-    img.style.transform = 'translate(' + s.ox + 'px,' + s.oy + 'px)';
+    const canvas = document.getElementById('cropCanvas');
+    canvas.style.width = dw + 'px';
+    canvas.style.height = dh + 'px';
+    canvas.style.transform = 'translate(' + s.ox + 'px,' + s.oy + 'px)';
   }
 
   function setCropZoom(z) {
@@ -1535,12 +1566,13 @@
   function closeCropDialog() {
     const overlay = document.getElementById('cropOverlay');
     if (overlay) overlay.classList.remove('active');
-    const img = document.getElementById('cropImage');
-    if (img) {
-      const src = img.getAttribute('src');
-      if (src && src.indexOf('blob:') === 0) URL.revokeObjectURL(src);
-      img.removeAttribute('src');
-      img.style.transform = '';
+    const canvas = document.getElementById('cropCanvas');
+    if (canvas) {
+      canvas.style.transform = '';
+      canvas.style.width = '';
+      canvas.style.height = '';
+      canvas.width = 1;   // 释放像素缓冲
+      canvas.height = 1;
     }
     _cropState = null;
     _cropCallback = null;
@@ -1597,10 +1629,12 @@
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, LARGE_SIZE, LARGE_SIZE);
-      const sx = -s.ox / scale;
-      const sy = -s.oy / scale;
       const sw = s.C / scale;
-      ctx.drawImage(s.image, sx, sy, sw, sw, 0, 0, LARGE_SIZE, LARGE_SIZE);
+      // 夹紧到源图范围内，避免取整误差带来透明/白边
+      const sx = Math.min(Math.max(0, -s.ox / scale), Math.max(0, s.source.width - sw));
+      const sy = Math.min(Math.max(0, -s.oy / scale), Math.max(0, s.source.height - sw));
+      // 源区域是正方形，输出也是正方形 → 比例不会被拉伸
+      ctx.drawImage(s.source, sx, sy, sw, sw, 0, 0, LARGE_SIZE, LARGE_SIZE);
 
       const thumb = drawSquareThumb(canvas, THUMB_SIZE);
       const blob = await canvasToBlob(canvas, 0.82);
@@ -1614,29 +1648,33 @@
     bindCropDialog();
     const overlay = document.getElementById('cropOverlay');
     const stage = document.getElementById('cropStage');
-    const img = document.getElementById('cropImage');
+    const canvasEl = document.getElementById('cropCanvas');
     const zoomInput = document.getElementById('cropZoom');
 
-    const url = URL.createObjectURL(file);
     // 先显示弹窗，才能量到裁剪框真实尺寸（窄屏下会小于 272px）
     overlay.classList.add('active');
-    loadImageFromSrc(url).then(function(image) {
+    prepareCropCanvas(file, 1600).then(function(source) {
       const C = stage.clientWidth || 272;
-      const baseScale = Math.max(C / image.naturalWidth, C / image.naturalHeight);
+      // 个别浏览器不支持 aspect-ratio，高度会塌掉；这里强制补成正方形，
+      // 保证「看到的框」和「裁出来的区域」完全一致
+      if (Math.abs(stage.clientHeight - C) > 1) stage.style.height = C + 'px';
+
+      const baseScale = Math.max(C / source.width, C / source.height);
       _cropState = {
-        image: image,
+        source: source,
         C: C,
         baseScale: baseScale,
         zoom: 1,
-        ox: (C - image.naturalWidth * baseScale) / 2,
-        oy: (C - image.naturalHeight * baseScale) / 2
+        ox: (C - source.width * baseScale) / 2,
+        oy: (C - source.height * baseScale) / 2
       };
       _cropCallback = onConfirm;
-      img.src = url;
+      canvasEl.width = source.width;
+      canvasEl.height = source.height;
+      canvasEl.getContext('2d').drawImage(source, 0, 0);
       zoomInput.value = '1';
       applyCropTransform();
     }).catch(function() {
-      URL.revokeObjectURL(url);
       closeCropDialog();
       alert('图片读取失败，请换一张试试');
     });
@@ -3337,9 +3375,6 @@
       <div class="detail-top">
         <div class="detail-avatar" id="detailAvatar">
           ${photoHtml}
-          <span class="seen-badge-overlay ${seenBadgeClass}" id="detailSeenBadge">
-            ${seenBadgeText}
-          </span>
         </div>
         <div class="detail-name-area">
           <div>
@@ -3350,6 +3385,7 @@
           <div class="panda-tags">
             <span class="tag ${p.gender === '雌性' ? 'female' : (p.gender === '雄性' ? 'male' : '')}">${p.gender || '未知'}</span>
             <span class="tag ${statusClass}">${statusLabel}</span>
+            <span class="seen-chip ${seenBadgeClass}" id="detailSeenBadge">${seenBadgeText}</span>
             ${isPandastar ? '<span class="tag" style="background:#f0e6d8;color:#a08060;">🕊️ 潘达星</span>' : ''}
           </div>
         </div>
