@@ -80,6 +80,15 @@
       border: none;
     }
 
+    /* 云端同步异常提示条 */
+    .sync-warning {
+      display: none;
+      background: #fff6e6; border: 1px solid #f0cd93; color: #8a5a12;
+      border-radius: var(--radius-sm); padding: 8px 12px;
+      font-size: 0.76rem; line-height: 1.55; white-space: pre-line;
+      margin: -6px 0 14px;
+    }
+
     /* ===== 通用按钮 ===== */
     .browse-toolbar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 4px 0 14px;
@@ -185,7 +194,7 @@
       padding: 7px 12px; box-shadow: none;
     }
     .btn-ghost:hover { background: var(--bg); color: var(--primary); }
-    .export-dropdown.more-dropdown .dropdown-content { right: 0; left: auto; min-width: 148px; }
+    .export-dropdown.more-dropdown .dropdown-content { right: 0; left: auto; min-width: 176px; }
     .more-dropdown .dropdown-item { white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 
     /* ===== 筛选工具栏（默认折叠） ===== */
@@ -3683,6 +3692,7 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
 .nav-tab:hover:not(.active) { background: var(--bg); color: var(--primary); }
 .nav-tab.home-tab { cursor: pointer; }
 .storage-status { font-size: 0.7rem; color: var(--primary); background: none; padding: 0px; display: inline-flex; align-items: center; margin-left: auto; line-height: 1; font-weight: 500; border: none; }
+.sync-warning { display: none; background: rgb(255, 246, 230); border: 1px solid rgb(240, 205, 147); color: rgb(138, 90, 18); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.76rem; line-height: 1.55; white-space: pre-line; margin: -6px 0px 14px; }
 .browse-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 4px 0px 14px; }
 .browse-toolbar .btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .btn { background: var(--surface-warm); border: 1px solid var(--border); padding: 9px 18px; border-radius: var(--radius-lg); font-weight: 500; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s; color: var(--text); }
@@ -3726,7 +3736,7 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
 .home-actions .more-dropdown { position: relative; margin-left: auto; }
 .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 7px 12px; box-shadow: none; }
 .btn-ghost:hover { background: var(--bg); color: var(--primary); }
-.export-dropdown.more-dropdown .dropdown-content { right: 0px; left: auto; min-width: 148px; }
+.export-dropdown.more-dropdown .dropdown-content { right: 0px; left: auto; min-width: 176px; }
 .more-dropdown .dropdown-item { white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .filter-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 0px; max-height: 0px; overflow: hidden; border-bottom: none; margin-bottom: 0px; opacity: 0; transition: 0.3s; }
 .filter-toolbar.show { max-height: 300px; padding: 12px 0px; border-bottom: 1px solid var(--border); margin-bottom: 14px; opacity: 1; }
@@ -4161,8 +4171,9 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
 <div id="app">
   <div class="nav-tabs">
     <span class="nav-tab active home-tab" id="homeTitle"><i class="fas fa-list"></i> 🐼熊猫档案</span>
-    <span class="storage-status" id="storageStatus">💾 本地已保存（下次编辑时同步云端）</span>
+    <span class="storage-status" id="storageStatus">📴 无法连接云端，本地 794 条</span>
   </div>
+  <div class="sync-warning" id="syncWarning" style="display: block;">⚠️ 无法连接云端，当前使用本机缓存（794 条）。自动同步已停止，云端数据未受影响。</div>
 
   <div class="page-container">
     <!-- 主页 -->
@@ -4196,6 +4207,8 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
             <button class="dropdown-item" data-format="json"><i class="fas fa-file-code"></i> 导出 JSON</button>
             <button class="dropdown-item" data-format="csv"><i class="fas fa-table"></i> 导出 CSV</button>
             <button class="dropdown-item" id="importMenuItem"><i class="fas fa-upload"></i> 导入 JSON</button>
+            <button class="dropdown-item" id="forceSyncMenuItem"><i class="fas fa-cloud-upload-alt"></i> 手动同步到云端</button>
+            <button class="dropdown-item" id="restoreSnapshotMenuItem"><i class="fas fa-history"></i> 恢复最近快照</button>
             <div class="dropdown-divider"></div>
             <button class="dropdown-item" id="logoutMenuItem"><i class="fas fa-sign-out-alt"></i> 退出登录</button>
             <button class="dropdown-item" id="clearPwdMenuItem"><i class="fas fa-key"></i> 清除已存密码</button>
@@ -8338,35 +8351,151 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     ];
   }
 
-  function loadLocalData() {
-    const stored = localStorage.getItem(CACHE_KEY) || localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const data = JSON.parse(stored);
-        if (Array.isArray(data) && data.length > 0) {
-          data.forEach(normalizePanda);
-          return data;
-        }
-      } catch (e) {}
-    }
-    return defaultPandas();
+  // ---------- 同步安全状态 ----------
+  // 核心原则：只有「成功从云端读到数据」后才允许自动推送；
+  // 任何来源不明的数据（示例数据 / 无法连云端时的本机缓存）一律不自动覆盖云端。
+  const LAST_SYNC_COUNT_KEY = 'panda_last_cloud_count';
+  const LOCAL_DIRTY_KEY = 'panda_local_dirty';
+  const SNAPSHOT_PREFIX = 'panda_snapshot_';
+  const SNAPSHOT_KEEP = 2;
+  const SNAPSHOT_MIN_INTERVAL = 5 * 60 * 1000;
+
+  let dataSource = 'unknown';    // cloud | local | demo
+  let autoSyncAllowed = false;
+  let lastSyncedCount = 0;
+  let lastSnapshotAt = 0;
+
+  try { lastSyncedCount = parseInt(localStorage.getItem(LAST_SYNC_COUNT_KEY) || '0', 10) || 0; } catch (e) {}
+
+  function readFlag(key) {
+    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
+  function saveFlag(key, val) {
+    try { val ? localStorage.setItem(key, '1') : localStorage.removeItem(key); } catch (e) {}
+  }
+  function setLastSyncedCount(n) {
+    lastSyncedCount = n;
+    try { localStorage.setItem(LAST_SYNC_COUNT_KEY, String(n)); } catch (e) {}
   }
 
-  async function fetchCloudData() {
-    if (!CLOUD_ENABLED) return null;
+  function showSyncWarning(text) {
+    const el = document.getElementById('syncWarning');
+    if (!el) return;
+    el.textContent = text;
+    el.style.display = 'block';
+  }
+  function hideSyncWarning() {
+    const el = document.getElementById('syncWarning');
+    if (el) el.style.display = 'none';
+  }
+
+  function readLocalCache() {
+    let stored = null;
+    try { stored = localStorage.getItem(CACHE_KEY) || localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (!stored) return null;
     try {
-      const res = await fetch(CLOUD_API_URL, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
+      const data = JSON.parse(stored);
       if (Array.isArray(data) && data.length > 0) {
         data.forEach(normalizePanda);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
         return data;
       }
-      return [];
+    } catch (e) {}
+    return null;
+  }
+
+  // 覆盖云端前，把「上一个已保存状态」留档，方便误覆盖后回退
+  function pruneSnapshots(keep) {
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(SNAPSHOT_PREFIX) === 0) keys.push(k);
+      }
+      keys.sort();
+      while (keys.length > keep) localStorage.removeItem(keys.shift());
+    } catch (e) {}
+  }
+
+  function snapshotPreviousState() {
+    const now = Date.now();
+    if (now - lastSnapshotAt < SNAPSHOT_MIN_INTERVAL) return;
+    const prev = readLocalCache();
+    if (!prev || !prev.length) return;
+    lastSnapshotAt = now;
+    let keep = SNAPSHOT_KEEP;
+    while (keep > 0) {
+      try {
+        localStorage.setItem(SNAPSHOT_PREFIX + now, JSON.stringify({ ts: now, count: prev.length, data: prev }));
+        pruneSnapshots(keep);
+        return;
+      } catch (e) {
+        // 空间不足时降低保留数量再试
+        keep--;
+        pruneSnapshots(Math.max(1, keep));
+      }
+    }
+  }
+
+  function readLatestSnapshot() {
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(SNAPSHOT_PREFIX) === 0) keys.push(k);
+      }
+      keys.sort();
+      while (keys.length) {
+        const k = keys.pop();
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && Array.isArray(obj.data) && obj.data.length) return obj;
+        } catch (e) {}
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeLocalCache() {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(pandas));
+      return true;
     } catch (e) {
-      console.warn('[cloud] fetch failed:', e);
-      return null;
+      console.warn('[save] 本地存储写入失败', e);
+      setStatus('⚠️ 本地空间不足，仅本次生效');
+      return false;
+    }
+  }
+
+  // 返回 { ok, data }：ok=false 表示请求/解析失败（绝不能当成"云端为空"）
+  async function fetchCloudData() {
+    if (!CLOUD_ENABLED) return { ok: false, data: null, reason: 'disabled' };
+    let timer = null;
+    let controller = null;
+    try {
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        timer = setTimeout(function() { controller.abort(); }, 12000);
+      }
+      const res = await fetch(CLOUD_API_URL, { cache: 'no-store', signal: controller ? controller.signal : undefined });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('返回格式异常');
+      data.forEach(normalizePanda);
+      if (data.length > 0) {
+        // 云端数据若骤减（疑似被误覆盖），不要覆盖本机缓存，保留恢复副本
+        const prev = readLocalCache();
+        const prevCount = prev ? prev.length : 0;
+        const shrunk = prevCount >= 10 && data.length < prevCount * 0.5;
+        if (!shrunk) {
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+        }
+      }
+      return { ok: true, data: data };
+    } catch (e) {
+      console.warn('[cloud] 读取失败：', e);
+      return { ok: false, data: null, reason: (e && e.name === 'AbortError') ? 'timeout' : String((e && e.message) || e) };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -8411,21 +8540,99 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
 
   async function bootstrap() {
     setStatus('⏳ 正在连接云端...');
-    const cloud = await fetchCloudData();
-    if (cloud && cloud.length > 0) {
-      pandas = cloud;
-      recalcNextId();
-      setStatus('☁️ ' + pandas.length + ' 条已同步云端');
-    } else if (cloud && cloud.length === 0) {
-      pandas = loadLocalData();
-      recalcNextId();
-      setStatus('📴 云端为空，使用本地 ' + pandas.length + ' 条');
+    const res = await fetchCloudData();
+    // 注意：必须在 fetchCloudData 之后读取（若云端数据骤减，fetch 会保留旧缓存）
+    const localCache = readLocalCache();
+    const localCount = localCache ? localCache.length : 0;
+    const localDirty = readFlag(LOCAL_DIRTY_KEY);
+    let needRecoverUpload = false;
+
+    if (res.ok && res.data.length === 0) {
+      // 云端明确为空：绝不自动用本机/示例数据覆盖
+      pandas = localCache || defaultPandas();
+      dataSource = localCache ? 'local' : 'demo';
+      autoSyncAllowed = false;
+      setLastSyncedCount(0);
+      showSyncWarning(
+        dataSource === 'demo'
+          ? '⚠️ 云端数据为空，已暂停自动同步。当前显示 ' + pandas.length + ' 条示例数据，请勿编辑，刷新页面确认云端状态。'
+          : '⚠️ 云端数据为空，已暂停自动同步以免误覆盖。本机缓存有 ' + pandas.length + ' 条；如确认要上传，请用「更多 → 手动同步到云端」。'
+      );
+      setStatus('📴 云端为空，本地 ' + pandas.length + ' 条');
+    } else if (res.ok) {
+      const cloudCount = res.data.length;
+      const cloudShrunk = localCount >= 10 && cloudCount < localCount * 0.5;
+
+      if (cloudShrunk) {
+        // 云端疑似被误覆盖，优先用本机缓存兜底
+        const useLocal = confirm(
+          '⚠️ 检测到云端数据异常减少：云端 ' + cloudCount + ' 条，本机缓存 ' + localCount + ' 条。\n\n' +
+          '「确定」= 用本机缓存恢复并上传到云端\n' +
+          '「取消」= 以云端为准（本机缓存将被丢弃）'
+        );
+        if (useLocal) {
+          pandas = localCache;
+          dataSource = 'local';
+          autoSyncAllowed = true;
+          needRecoverUpload = true;
+          setLastSyncedCount(cloudCount);
+          setStatus('🛠️ 已用本机缓存恢复 ' + pandas.length + ' 条，正在上传云端...');
+        } else {
+          pandas = res.data;
+          dataSource = 'cloud';
+          autoSyncAllowed = true;
+          saveFlag(LOCAL_DIRTY_KEY, false);
+          setLastSyncedCount(cloudCount);
+          setStatus('☁️ ' + pandas.length + ' 条已同步云端');
+        }
+      } else if (localDirty && localCache) {
+        // 上次因断网等原因只存了本地，未同步到云端
+        const useCloud = confirm(
+          '检测到本机有未同步的修改（' + localCount + ' 条），云端现有 ' + cloudCount + ' 条。\n\n' +
+          '「确定」= 使用云端数据（放弃本机未同步修改）\n' +
+          '「取消」= 保留本机数据，并暂停自动同步（云端不会被改动）'
+        );
+        if (useCloud) {
+          pandas = res.data;
+          dataSource = 'cloud';
+          autoSyncAllowed = true;
+          saveFlag(LOCAL_DIRTY_KEY, false);
+          setLastSyncedCount(cloudCount);
+          hideSyncWarning();
+          setStatus('☁️ ' + pandas.length + ' 条已同步云端');
+        } else {
+          pandas = localCache;
+          dataSource = 'local';
+          autoSyncAllowed = false;
+          setLastSyncedCount(cloudCount);
+          showSyncWarning('⚠️ 已保留本机未同步数据（' + localCount + ' 条），自动同步已暂停，云端数据未受影响。');
+          setStatus('💾 本机数据 ' + pandas.length + ' 条（未同步）');
+        }
+      } else {
+        pandas = res.data;
+        dataSource = 'cloud';
+        autoSyncAllowed = true;
+        saveFlag(LOCAL_DIRTY_KEY, false);
+        hideSyncWarning();
+        setLastSyncedCount(cloudCount);
+        setStatus('☁️ ' + pandas.length + ' 条已同步云端');
+      }
     } else {
-      pandas = loadLocalData();
-      recalcNextId();
+      // 读取失败：降级为本机缓存 / 示例数据，并停止一切自动推送
+      pandas = localCache || defaultPandas();
+      dataSource = localCache ? 'local' : 'demo';
+      autoSyncAllowed = false;
+      showSyncWarning(
+        dataSource === 'demo'
+          ? '⚠️ 无法连接云端，当前显示 ' + pandas.length + ' 条示例数据。自动同步已停止，请勿编辑，刷新页面重试。'
+          : '⚠️ 无法连接云端，当前使用本机缓存（' + pandas.length + ' 条）。自动同步已停止，云端数据未受影响。'
+      );
       setStatus('📴 无法连接云端，本地 ' + pandas.length + ' 条');
     }
+
+    recalcNextId();
     resetToHome();
+    if (needRecoverUpload) await saveData();
     // 旧版本存的是大图 base64，后台静默瘦身，避免撑爆本地存储
     migrateOversizedPhotos();
   }
@@ -8442,24 +8649,60 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     renderBrowse();
   }
 
-  async function saveData() {
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(pandas));
-    } catch (e) {
-      console.warn('[save] 本地存储写入失败', e);
-      setStatus('⚠️ 本地空间不足，仅本次生效');
-    }
+  async function saveData(opts) {
+    opts = opts || {};
+
     if (!CLOUD_ENABLED) {
+      writeLocalCache();
       setStatus('💾 ' + pandas.length + ' 条已保存');
       return;
     }
+
+    // 数据来源不可信（示例数据 / 无法连云端时的本机缓存）时，禁止自动推送
+    if (!autoSyncAllowed && !opts.force) {
+      snapshotPreviousState();
+      writeLocalCache();
+      saveFlag(LOCAL_DIRTY_KEY, true);
+      setStatus(dataSource === 'demo' ? '💾 本地已保存（示例数据，未同步云端）' : '💾 本地已保存（自动同步暂停）');
+      return;
+    }
+
     const token = getWriteToken();
     if (!token) {
+      snapshotPreviousState();
+      writeLocalCache();
+      saveFlag(LOCAL_DIRTY_KEY, true);
       setStatus('💾 本地已保存（下次编辑时同步云端）');
       return;
     }
+
+    // 灾难性缩水保护：条数骤减时必须二次确认，避免一次误操作清空云端
+    if (!opts.force && lastSyncedCount >= 10 && pandas.length < lastSyncedCount * 0.5) {
+      const ok = confirm(
+        '⚠️ 安全提醒：云端现有 ' + lastSyncedCount + ' 条，本次只提交 ' + pandas.length + ' 条。\n\n' +
+        '确认后会用当前 ' + pandas.length + ' 条覆盖云端，且无法撤销。\n' +
+        '如不确定，请点「取消」（本地已保存，云端不会被改动）。'
+      );
+      if (!ok) {
+        snapshotPreviousState();
+        writeLocalCache();
+        saveFlag(LOCAL_DIRTY_KEY, true);
+        setStatus('🛡️ 已阻止覆盖云端（本地已保存）');
+        return;
+      }
+    }
+
+    // 必须在写本地缓存之前留档，否则快照会变成"覆盖后的数据"
+    snapshotPreviousState();
+    writeLocalCache();
+
     try {
       await pushCloudData(token);
+      setLastSyncedCount(pandas.length);
+      saveFlag(LOCAL_DIRTY_KEY, false);
+      autoSyncAllowed = true;
+      dataSource = 'cloud';
+      hideSyncWarning();
       setStatus('☁️ ' + pandas.length + ' 条已同步到云端');
     } catch (e) {
       if (e.code === 401) {
@@ -8468,6 +8711,8 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
       } else {
         setStatus('📴 网络异常，已保存到本地');
       }
+      // 标记本机有未同步修改，下次打开时提示，避免被云端静默覆盖
+      saveFlag(LOCAL_DIRTY_KEY, true);
     }
   }
 
@@ -9855,7 +10100,8 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     });
     window.toggleSection = toggleSection;
     updateStats();
-    saveData();
+    // 注意：渲染函数绝不能写数据。此前这里调用 saveData()，
+    // 导致每次打开页面/输入搜索词都会把内存数据整包覆盖到云端。
   }
 
   function setGroupMode(mode) { /* deprecated, kept for compatibility */ }
@@ -10449,6 +10695,43 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
       if (!confirm('确定清除已保存的编辑密码？下次编辑需要重新输入。')) return;
       clearWriteToken();
       setStatus('🔑 已清除保存的密码');
+    });
+  }
+
+  // 手动同步：用于自动同步被暂停时，由用户确认把本机数据推到云端
+  const forceSyncMenuItem = document.getElementById('forceSyncMenuItem');
+  if (forceSyncMenuItem) {
+    forceSyncMenuItem.addEventListener('click', async function() {
+      exportDropdown.classList.remove('show');
+      let token = getWriteToken();
+      if (!token) {
+        token = prompt('请输入编辑密码（用于同步到云端）：');
+        if (!token) { setStatus('💾 已取消同步'); return; }
+        setWriteToken(token);
+      }
+      if (!confirm('将用当前 ' + pandas.length + ' 条数据覆盖云端。\n\n如有其他设备刚更新过，请先在那边导出 JSON 备份。确定继续？')) return;
+      setStatus('⏳ 正在上传云端...');
+      await saveData({ force: true });
+    });
+  }
+
+  // 恢复最近一份本地快照（每次覆盖云端前会自动留档）
+  const restoreSnapshotMenuItem = document.getElementById('restoreSnapshotMenuItem');
+  if (restoreSnapshotMenuItem) {
+    restoreSnapshotMenuItem.addEventListener('click', function() {
+      exportDropdown.classList.remove('show');
+      const snap = readLatestSnapshot();
+      if (!snap) { setStatus('ℹ️ 没有可用的本地快照'); return; }
+      const timeText = new Date(snap.ts).toLocaleString('zh-CN', { hour12: false });
+      if (!confirm('找到本地快照：' + timeText + '，共 ' + snap.count + ' 条。\n\n恢复会覆盖当前页面数据（' + pandas.length + ' 条），并同步到云端。确定恢复？')) return;
+      snap.data.forEach(normalizePanda);
+      pandas = snap.data;
+      recalcNextId();
+      detailHistory = [];
+      collapseState = {};
+      resetToHome();
+      saveData({ force: true });
+      alert('已恢复 ' + pandas.length + ' 条数据（快照时间 ' + timeText + '）');
     });
   }
 
@@ -11227,8 +11510,8 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
   }
 
   function handleEditSave(p, isNew, orgInput, locInput, motherId, fatherId, motherName, fatherName, isComplete, hasSeen) {
-    // 密码只需输入一次，之后自动记忆
-    if (CLOUD_ENABLED && !getWriteToken()) {
+    // 密码只需输入一次，之后自动记忆；自动同步被暂停时不打扰用户
+    if (CLOUD_ENABLED && autoSyncAllowed && !getWriteToken()) {
       const token = prompt('请输入编辑密码（用于同步到云端，只需输入一次）：');
       if (!token) { setStatus('💾 已取消保存'); return; }
       setWriteToken(token);
