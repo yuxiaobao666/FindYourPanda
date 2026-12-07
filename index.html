@@ -965,7 +965,7 @@
       font-size: 0.62rem; color: var(--text-muted); line-height: 1;
     }
     .tree-node .tree-name {
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+      white-space: nowrap;
     }
 
     /* ========== 家族树页面 ========== */
@@ -1006,10 +1006,6 @@
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 5px 8px;
-      min-width: 62px;
-      max-width: 104px;
-      overflow: hidden;
-      text-overflow: ellipsis;
       text-align: center;
       box-shadow: 0 2px 6px rgba(107,142,90,0.06);
       font-size: 0.76rem;
@@ -1038,7 +1034,6 @@
       border-color: #e8c99a;
     }
     .tree-node .gender { font-size: 0.68rem; margin-left: 1px; opacity: 0.85; flex-shrink: 0; }
-    .tree-node .seen { margin-right: 0; flex-shrink: 0; font-size: 0.7rem; }
 
 </style>
 <style data-trae-edit-ui="true" id="trae-previewer-tools-styles">:root {
@@ -4034,7 +4029,7 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
 .tree-node { display: flex; align-items: center; gap: 5px; justify-content: center; }
 .tree-node .tree-avatar { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--bg); border: 1px solid var(--border); }
 .tree-node .tree-avatar.ph { display: inline-flex; align-items: center; justify-content: center; font-size: 0.62rem; color: var(--text-muted); line-height: 1; }
-.tree-node .tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0px; }
+.tree-node .tree-name { white-space: nowrap; }
 .family-tree-body { overflow: auto; padding: 20px 4px 12px; }
 .tree-legend { display: flex; justify-content: center; gap: 20px; padding: 10px 0px 4px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text-muted); }
 .tree-legend-item { display: flex; align-items: center; gap: 6px; }
@@ -4043,12 +4038,11 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
 .tree-svg { position: absolute; top: 0px; left: 0px; pointer-events: none; }
 .tree-svg path { fill: none; stroke: var(--primary-light); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tree-svg path.brace { stroke-width: 1.7; }
-.tree-node { position: absolute; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 5px 8px; min-width: 62px; max-width: 104px; overflow: hidden; text-overflow: ellipsis; text-align: center; box-shadow: rgba(107, 142, 90, 0.06) 0px 2px 6px; font-size: 0.76rem; font-weight: 500; white-space: nowrap; transform: translate(-50%, -50%); cursor: pointer; transition: 0.2s; user-select: none; }
+.tree-node { position: absolute; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 5px 8px; text-align: center; box-shadow: rgba(107, 142, 90, 0.06) 0px 2px 6px; font-size: 0.76rem; font-weight: 500; white-space: nowrap; transform: translate(-50%, -50%); cursor: pointer; transition: 0.2s; user-select: none; }
 .tree-node:hover { border-color: var(--primary); transform: translate(-50%, -50%) translateY(-2px); box-shadow: rgba(107, 142, 90, 0.12) 0px 4px 12px; z-index: 10; }
 .tree-node.current { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-color: var(--primary); font-weight: 700; }
 .tree-node.pandastar { background: linear-gradient(135deg, rgb(255, 245, 230), rgb(252, 230, 200)); color: rgb(138, 90, 42); border-color: rgb(232, 201, 154); }
 .tree-node .gender { font-size: 0.68rem; margin-left: 1px; opacity: 0.85; flex-shrink: 0; }
-.tree-node .seen { margin-right: 0px; flex-shrink: 0; font-size: 0.7rem; }
 :root { --trae-layer-image-download: 89990; --trae-layer-browser-inspect-overlay: 90000; --trae-layer-browser-inspect-highlight: 90010; --trae-layer-browser-inspect-action: 90020; --trae-layer-text-selection-action: 90030; --trae-layer-edit-tooltip: 100095; }
 :root, [data-trae-theme="dark"] { --trae-bg-base-default: #171717; --trae-bg-menu: #222427; --trae-bg-overlay-l1: rgba(255, 255, 255, 0.04); --trae-bg-overlay-l2: rgba(255, 255, 255, 0.08); --trae-bg-overlay-l3: rgba(255, 255, 255, 0.12); --trae-bg-overlay-l4: rgba(255, 255, 255, 0.16); --trae-bg-invert: #f5f9fe; --trae-bg-invert-hover: #e8ecf0; --trae-bg-invert-active: #dce0e4; --trae-bg-invert-disabled: rgba(224, 226, 242, 0.12); --bg-bg-brand-disabled: rgba(75, 63, 227, 0.35); --bg-bg-brand-popup: rgba(106, 111, 255, 0.15); --trae-border-l1: #e0e2f217; --trae-border-l2: rgba(255, 255, 255, 0.12); --trae-border-l3: rgba(255, 255, 255, 0.08); --trae-border-neutral-l3: rgba(229, 229, 229, 0.20); --trae-border-brand: #6a6fff; --trae-text-default: #f5f9fe; --trae-text-default-hover: #f5f9fe; --trae-text-default-active: #f5f9fe; --trae-text-secondary: rgba(245, 249, 254, 0.5); --trae-text-tertiary: rgba(245, 249, 254, 0.4); --trae-text-disabled: #666b75; --trae-text-onaccent: #222427; --trae-icon-default: #f5f9fe; --trae-icon-secondary: rgba(245, 249, 254, 0.5); --trae-icon-brand: #6a6fff; --icon-icon-brand: var(--trae-icon-brand); --trae-icon-onaccent: #222427; --trae-status-success: #22c55e; --trae-status-primary: #3b82f6; --trae-status-primary-default: #387bff; --trae-status-primary-surface-l1: rgba(53, 121, 255, 0.18); --trae-status-success-default: #33c192; --trae-status-success-surface-l1: rgba(0, 165, 110, 0.18); --trae-status-error-default: #f65a5a; --trae-status-error-surface-l1: rgba(246, 70, 70, 0.18); --trae-annotation-marker-bg: #4b3fe3; --trae-annotation-marker-text: #ffffff; --trae-annotation-region-border: var(--trae-status-primary-default); --trae-region-outside-mask-bg: rgba(0, 0, 0, 0.32); --trae-panel-shadow: 0px 6px 24px -1px rgba(0, 0, 0, 0.16); --trae-floating-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.2); --trae-shadow-elevation-50: 0 1px 2px -1px rgba(0, 0, 0, 0.45); --text-text-default: var(--trae-text-default); --text-text-onaccent: var(--trae-text-onaccent); --bg-bg-menu: var(--trae-bg-menu); --bg-bg-white: var(--trae-bg-menu); --bg-bg-invert: var(--trae-bg-invert); --bg-bg-invert-disabled: var(--trae-bg-invert-disabled); --bg-bg-overlay-l1: var(--trae-bg-overlay-l1); --bg-bg-overlay-l2: var(--trae-bg-overlay-l2); --bg-bg-overlay-l3: var(--trae-bg-overlay-l3); --border-border-neutral-l1: var(--trae-border-l1); --border-border-brand: var(--trae-border-brand); --border-border-brand-half: rgba(106, 111, 255, 0.4); --status-error-default: var(--trae-status-error-default); --status-error-surface-l1: var(--trae-status-error-surface-l1); --radius-radius-md-12: 12px; --spacers-spacer-0: 0; --spacers-spacer-6: 6px; }
 [data-trae-theme="light"] { --trae-bg-base-default: #fafafa; --trae-bg-menu: #ffffff; --trae-bg-overlay-l1: rgba(0, 0, 0, 0.04); --trae-bg-overlay-l2: rgba(0, 0, 0, 0.06); --trae-bg-overlay-l3: rgba(0, 0, 0, 0.08); --trae-bg-overlay-l4: rgba(0, 0, 0, 0.12); --trae-bg-invert: #1f2328; --trae-bg-invert-hover: #32383f; --trae-bg-invert-active: #444d56; --trae-bg-invert-disabled: rgba(115, 115, 115, 0.20); --bg-bg-brand-disabled: rgba(75, 63, 227, 0.22); --bg-bg-brand-popup: rgba(170, 183, 255, 0.36); --trae-border-l1: rgba(0, 0, 0, 0.1); --trae-border-l2: rgba(0, 0, 0, 0.12); --trae-border-l3: rgba(0, 0, 0, 0.08); --trae-border-neutral-l3: rgba(115, 115, 115, 0.36); --trae-border-brand: #4b3fe3; --trae-text-default: #1f2328; --trae-text-default-hover: #111214; --trae-text-default-active: #111214; --trae-text-secondary: rgba(31, 35, 40, 0.5); --trae-text-tertiary: rgba(31, 35, 40, 0.4); --trae-text-disabled: #a1a1a1; --trae-text-onaccent: #ffffff; --trae-icon-default: #1f2328; --trae-icon-secondary: rgba(31, 35, 40, 0.5); --trae-icon-brand: #4b3fe3; --icon-icon-brand: var(--trae-icon-brand); --trae-icon-onaccent: #ffffff; --trae-status-success: #22c55e; --trae-status-primary: #3b82f6; --trae-status-primary-default: #2f74ff; --trae-status-primary-surface-l1: rgba(47, 116, 255, 0.12); --trae-status-success-default: #15a877; --trae-status-success-surface-l1: rgba(64, 176, 139, 0.12); --trae-status-error-default: #e8463a; --trae-status-error-surface-l1: rgba(232, 70, 58, 0.12); --trae-annotation-marker-bg: #4b3fe3; --trae-annotation-marker-text: #ffffff; --trae-annotation-region-border: var(--trae-status-primary-default); --trae-region-outside-mask-bg: rgba(0, 0, 0, 0.18); --trae-panel-shadow: 0px 6px 24px -1px rgba(24, 24, 24, 0.06); --trae-floating-shadow: 0px 2px 8px 0px rgba(24, 24, 24, 0.2); --trae-shadow-elevation-50: 0 1px 2px -1px rgba(24, 24, 24, 0.08); --text-text-default: var(--trae-text-default); --text-text-onaccent: var(--trae-text-onaccent); --bg-bg-menu: var(--trae-bg-menu); --bg-bg-white: var(--trae-bg-menu); --bg-bg-invert: var(--trae-bg-invert); --bg-bg-invert-disabled: var(--trae-bg-invert-disabled); --bg-bg-overlay-l1: var(--trae-bg-overlay-l1); --bg-bg-overlay-l2: var(--trae-bg-overlay-l2); --bg-bg-overlay-l3: var(--trae-bg-overlay-l3); --border-border-neutral-l1: var(--trae-border-l1); --border-border-brand: var(--trae-border-brand); --border-border-brand-half: rgba(75, 63, 227, 0.4); --status-error-default: var(--trae-status-error-default); --status-error-surface-l1: var(--trae-status-error-surface-l1); --radius-radius-md-12: 12px; --spacers-spacer-0: 0; --spacers-spacer-6: 6px; }
@@ -4177,7 +4171,7 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
 
   <div class="page-container">
     <!-- 主页 -->
-    <div id="pageHome" class="page-view active">
+    <div id="pageHome" class="page-view">
       <div class="stats-row" id="statsRow">
         <div class="stat-item"><span class="num" id="totalCount">794</span><span class="label">只</span></div>
         <div class="stat-item"><span class="num" id="maleCount">337</span><span class="label">雄</span></div>
@@ -4194,7 +4188,16 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
           <i class="fas fa-search"></i>
           <input type="text" id="searchInput" placeholder="搜索名字、别名、机构、所在地..." autocomplete="off">
           <button id="searchBtn" aria-label="搜索"><i class="fas fa-arrow-right"></i></button>
-          <div class="search-suggestions" id="searchSuggestions"></div>
+          <div class="search-suggestions" id="searchSuggestions"><div class="suggestion-item" data-id="p318">
+        <span class="s-name"><span class="status-dot complete" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;"></span>(草)美美 👀</span>
+        <span class="s-sub">中国大熊猫保护研究中心 · 神树坪</span>
+      </div><div class="suggestion-item" data-id="p848">
+        <span class="s-name"><span class="status-dot incomplete" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;"></span>美美</span>
+        <span class="s-sub">成都大熊猫繁育研究基地 · 潘达星</span>
+      </div><div class="suggestion-item" data-id="p854">
+        <span class="s-name"><span class="status-dot complete" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;"></span>美美崽</span>
+        <span class="s-sub">中国大熊猫保护研究中心 · —</span>
+      </div></div>
         </div>
       </div>
 
@@ -8221,11 +8224,50 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     </div>
 
     <!-- 详情页 -->
-    <div id="pageDetail" class="page-view">
+    <div id="pageDetail" class="page-view active">
       <div class="page-header">
-        <span class="page-title" id="detailTitle">🐼 熊猫</span>
+        <span class="page-title" id="detailTitle"></span>
       </div>
-      <div id="detailBody"></div>
+      <div id="detailBody">
+      <div class="detail-top">
+        <div class="detail-avatar" id="detailAvatar">
+          <span class="avatar-placeholder">🐼</span>
+        </div>
+        <div class="detail-name-area">
+          <div class="name-row">
+            <span class="panda-name">小川</span>
+            <span class="panda-alias"></span>
+            <span class="tag not-seen" id="detailSeenBadge"><span class="tag-emoji">🙈</span>未见过</span>
+          </div>
+          <div class="panda-age">11岁4个月</div>
+          <div class="panda-tags">
+            <span class="tag male">雄性</span>
+            <span class="tag complete"><span class="tag-emoji">✅</span>已完善</span>
+            
+          </div>
+        </div>
+        <div class="detail-top-actions">
+          <button class="relation-btn" id="detailFamilyTreeBtn"><i class="fas fa-tree"></i> 家族树</button>
+          <button class="relation-btn" id="detailRelationBtn"><i class="fas fa-sitemap"></i> 查亲缘</button>
+        </div>
+      </div>
+    
+      <div class="detail-info-list">
+        <div class="detail-info-item"><span class="label">生日</span><span class="value">2015年7月26日</span></div>
+        <div class="detail-info-item"><span class="label">谱系号</span><span class="value">958</span></div>
+        <div class="detail-info-item"><span class="label">机构</span><span class="value">成都大熊猫繁育研究基地</span></div>
+        <div class="detail-info-item"><span class="label">所在地</span><span class="value">—</span></div>
+    </div><div class="detail-relations">
+        <div class="detail-relation-group">
+          <div class="group-title">👪 父母</div>
+          <div class="detail-relation-list">
+      <span class="detail-relation-chip" data-id="p657"><i class="fas fa-paw"></i> 小丫头</span><span class="detail-relation-chip" data-id="p251"><i class="fas fa-paw"></i> 勇勇</span></div></div><div class="detail-relation-group"><div class="group-title">👫 同父同母</div><div class="detail-relation-list"><span class="detail-relation-chip" data-id="p567"><i class="fas fa-paw"></i> 小雅</span><span class="detail-relation-chip" data-id="p464"><i class="fas fa-paw"></i> 小馨</span></div></div><div class="detail-relation-group"><div class="group-title">👩‍👧 同母</div><div class="detail-relation-list"><span class="detail-relation-chip" data-id="p869"><i class="fas fa-paw"></i> 小乔</span><span class="detail-relation-chip" data-id="p254"><i class="fas fa-paw"></i> CC</span><span class="detail-relation-chip" data-id="p270"><i class="fas fa-paw"></i> 99</span></div></div><div class="detail-relation-group"><div class="group-title">👨‍👧 同父</div><div class="detail-relation-list"><span class="detail-relation-chip" data-id="p832"><i class="fas fa-paw"></i> 星美</span><span class="detail-relation-chip" data-id="p261"><i class="fas fa-paw"></i> 成大</span><span class="detail-relation-chip" data-id="p462"><i class="fas fa-paw"></i> 六一</span><span class="detail-relation-chip" data-id="p275"><i class="fas fa-paw"></i> 奥莉奥</span><span class="detail-relation-chip" data-id="p564"><i class="fas fa-paw"></i> 思一</span><span class="detail-relation-chip" data-id="p207"><i class="fas fa-paw"></i> 园润（小狗）</span><span class="detail-relation-chip" data-id="p215"><i class="fas fa-paw"></i> 淼淼</span><span class="detail-relation-chip" data-id="p783"><i class="fas fa-paw"></i> 梦梦</span><span class="detail-relation-chip" data-id="p370"><i class="fas fa-paw"></i> 倩倩</span><span class="detail-relation-chip" data-id="p371"><i class="fas fa-paw"></i> 囡囡</span><span class="detail-relation-chip" data-id="p100"><i class="fas fa-paw"></i> 萌大</span><span class="detail-relation-chip" data-id="p101"><i class="fas fa-paw"></i> 萌二</span><span class="detail-relation-chip" data-id="p562"><i class="fas fa-paw"></i> 星一</span><span class="detail-relation-chip" data-id="p454"><i class="fas fa-paw"></i> 星二</span><span class="detail-relation-chip" data-id="p561"><i class="fas fa-paw"></i> 雅一</span><span class="detail-relation-chip" data-id="p566"><i class="fas fa-paw"></i> 雅二</span><span class="detail-relation-chip" data-id="p886"><i class="fas fa-paw"></i> 珍多</span><span class="detail-relation-chip" data-id="p276"><i class="fas fa-paw"></i> 梅兰（肉肉）</span><span class="detail-relation-chip" data-id="p605"><i class="fas fa-paw"></i> 园月</span><span class="detail-relation-chip" data-id="p606"><i class="fas fa-paw"></i> 园满</span><span class="detail-relation-chip" data-id="p265"><i class="fas fa-paw"></i> 奇一</span><span class="detail-relation-chip" data-id="p437"><i class="fas fa-paw"></i> 奇果</span><span class="detail-relation-chip" data-id="p841"><i class="fas fa-paw"></i> 毛豆</span><span class="detail-relation-chip" data-id="p890"><i class="fas fa-paw"></i> 娇奥</span></div></div></div>
+      <div class="detail-actions">
+        <button class="btn btn-outline btn-left" id="detailExitBtn"><i class="fas fa-arrow-left"></i> 返回</button>
+        <button class="btn btn-danger" id="detailDeleteBtn"><i class="fas fa-trash-alt"></i> 删除</button>
+        <button class="btn btn-primary" id="detailEditBtn"><i class="fas fa-edit"></i> 编辑</button>
+      </div>
+    </div>
     </div>
 
     <!-- 编辑页 -->
@@ -8252,9 +8294,37 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     <div id="pageFamilyTree" class="page-view">
       <div class="page-header">
         <button class="back-btn" id="familyTreeBackBtn"><i class="fas fa-arrow-left"></i> 返回</button>
-        <span class="page-title" id="familyTreeTitle">🌳 家族树</span>
+        <span class="page-title" id="familyTreeTitle">🌳 小川 的家族树</span>
       </div>
-      <div class="family-tree-body" id="familyTreeBody"></div>
+      <div class="family-tree-body" id="familyTreeBody"><div class="tree-canvas" style="width:655px;height:452px;"><svg class="tree-svg" width="655" height="452"><path d="M 544 40 L 510 40" class="link"></path><path d="M 411 40 Q 399 40 399 47 L 399 64 Q 399 71 389 71 Q 399 71 399 78 L 399 95 Q 399 102 411 102" class="brace"></path><path d="M 389 71 L 377 71" class="link"></path><path d="M 411 164 Q 399 164 399 171 L 399 188 Q 399 195 389 195 Q 399 195 399 202 L 399 219 Q 399 226 411 226" class="brace"></path><path d="M 389 195 L 377 195" class="link"></path><path d="M 278 71 Q 266 71 266 78 L 266 126 Q 266 133 256 133 Q 266 133 266 140 L 266 188 Q 266 195 278 195" class="brace"></path><path d="M 256 133 L 244 133" class="link"></path><path d="M 411 288 Q 399 288 399 295 L 399 312 Q 399 319 389 319 Q 399 319 399 326 L 399 343 Q 399 350 411 350" class="brace"></path><path d="M 389 319 L 377 319" class="link"></path><path d="M 278 319 Q 266 319 266 326 L 266 343.25 Q 266 350.25 256 350.25 Q 266 350.25 266 357.25 L 266 405 Q 266 412 278 412" class="brace"></path><path d="M 256 350.25 L 244 350.25" class="link"></path><path d="M 145 133 Q 133 133 133 140 L 133 211.46875 Q 133 218.46875 123 218.46875 Q 133 218.46875 133 225.46875 L 133 343.25 Q 133 350.25 145 350.25" class="brace"></path><path d="M 123 218.46875 L 111 218.46875" class="link"></path></svg><div class="tree-node current" style="left:67.5px;top:218.46875px;width:87px;" data-panda-id="p870" title="小川">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">小川</span><span class="gender">♂</span>
+      </div><div class="tree-node" style="left:194.5px;top:133px;width:99px;" data-panda-id="p657" title="小丫头">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">小丫头</span><span class="gender">♀</span>
+      </div><div class="tree-node" style="left:327.5px;top:71px;width:99px;" data-panda-id="p658" title="二丫头">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">二丫头</span><span class="gender">♀</span>
+      </div><div class="tree-node pandastar" style="left:460.5px;top:40px;width:99px;" data-panda-id="p826" title="庆庆">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">庆庆</span><span class="gender">♀</span>
+      </div><div class="tree-node pandastar" style="left:587.5px;top:40px;width:87px;" data-panda-id="p848" title="美美">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">美美</span><span class="gender">♀</span>
+      </div><div class="tree-node pandastar" style="left:460.5px;top:102px;width:99px;" data-panda-id="p402" title="小平平">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">小平平</span><span class="gender">♂</span>
+      </div><div class="tree-node pandastar" style="left:327.5px;top:195px;width:99px;" data-panda-id="p128" title="琳琳">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">琳琳</span><span class="gender">♂</span>
+      </div><div class="tree-node pandastar" style="left:460.5px;top:164px;width:99px;" data-panda-id="p127" title="白雪">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">白雪</span><span class="gender">♀</span>
+      </div><div class="tree-node pandastar" style="left:460.5px;top:226px;width:99px;" data-panda-id="p651" title="新兴">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">新兴</span><span class="gender">♂</span>
+      </div><div class="tree-node" style="left:194.5px;top:350.25px;width:99px;" data-panda-id="p251" title="勇勇">
+        <img class="tree-avatar" src="data:image/webp;base64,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" alt=""><span class="tree-name">勇勇</span><span class="gender">♂</span>
+      </div><div class="tree-node" style="left:327.5px;top:319px;width:99px;" data-panda-id="p756" title="蜀庆">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">蜀庆</span><span class="gender">♀</span>
+      </div><div class="tree-node pandastar" style="left:460.5px;top:288px;width:99px;" data-panda-id="p137" title="新星">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">新星</span><span class="gender">♀</span>
+      </div><div class="tree-node pandastar" style="left:460.5px;top:350px;width:99px;" data-panda-id="p113" title="川川">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">川川</span><span class="gender">♂</span>
+      </div><div class="tree-node pandastar" style="left:327.5px;top:412px;width:99px;" data-panda-id="p121" title="屏屏">
+        <span class="tree-avatar ph">🐼</span><span class="tree-name">屏屏</span><span class="gender">♂</span>
+      </div></div></div>
       <div class="tree-legend">
         <div class="tree-legend-item">
           <svg class="tree-legend-brace" width="12" height="18" viewBox="0 0 12 18" aria-hidden="true">
@@ -9330,7 +9400,7 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
         const name = rawKey.startsWith('name:') ? rawKey.slice(5) : rawKey;
         nodes.set(key, {
           key, name, gender: '未知',
-          location: '', pandastar: false, seen: false,
+          location: '', pandastar: false,
           isWild: false, isVirtual: true
         });
         return key;
@@ -9343,7 +9413,6 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
         gender: p.gender || '未知',
         location,
         pandastar: location.trim() === '潘达星',
-        seen: p.hasSeen === true,
         isWild: false,
         isVirtual: false,
         photo: p.photo || '',
@@ -9402,11 +9471,10 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     }
 
     // ===== 布局参数（横向：目标熊猫在左，长辈向右）=====
-    // 指数增长的是「祖先数量」，让它走纵向（行高 32+14），
-    // 代际数量小，走横向（列距 104+34），这样长边与手机竖屏一致
-    const NODE_W = 104;      // 节点宽度（占代际方向）
+    // 指数增长的是「祖先数量」，让它走纵向；代际数量小，走横向
+    const NODE_MIN_W = 62;   // 节点最小宽度
     const NODE_H = 32;       // 节点高度（占同辈方向）
-    const COL_STEP = 138;    // 每代横向步进
+    const COL_GAP = 34;      // 相邻两代之间的水平间距
     const GAP_V = 30;        // 父母之间 / 相邻子树的纵向间距（留出大括号的空间）
 
     // ===== 计算深度 =====
@@ -9421,6 +9489,74 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
       return d + 1;
     }
     const maxDepth = getNodeDepth(rootKey, new Set());
+
+    // ===== 节点宽度：按名字实际宽度自适应，避免长名字被截断 =====
+    const rootFontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const nodeFontPx = +(rootFontPx * 0.76).toFixed(2);
+    const FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif';
+    let _measureCtx = null;
+
+    function measureNameWidth(text, bold) {
+      const t = String(text || '');
+      if (!_measureCtx) {
+        try {
+          const c = document.createElement('canvas');
+          _measureCtx = c.getContext('2d');
+        } catch (e) { _measureCtx = null; }
+      }
+      if (_measureCtx) {
+        _measureCtx.font = (bold ? '700 ' : '500 ') + nodeFontPx + 'px ' + FONT_FAMILY;
+        return _measureCtx.measureText(t).width;
+      }
+      // 兜底估算：中文按 1 个字宽，半角按约 0.55 字宽
+      let w = 0;
+      for (const ch of t) {
+        const code = ch.codePointAt(0);
+        if (code > 0x2E80) w += nodeFontPx;
+        else if (ch === ' ') w += nodeFontPx * 0.3;
+        else w += nodeFontPx * 0.55;
+      }
+      return w;
+    }
+
+    function genderIconOf(gender) {
+      if (gender === '雌' || gender === '雌性') return '♀';
+      if (gender === '雄' || gender === '雄性') return '♂';
+      return '';
+    }
+
+    function nodeWidthOf(node, isRootNode) {
+      // 头像 18 + gap 5 + 文字 + 左右内边距 16 + 边框 3 + 性别符号
+      let w = 18 + 5 + measureNameWidth(node.name, isRootNode) + 16 + 3;
+      if (genderIconOf(node.gender)) w += 5 + 9;
+      w += 6; // 安全余量，避免字体渲染差异导致又被截断
+      return Math.max(NODE_MIN_W, Math.ceil(w));
+    }
+
+    // 每个节点所在的代际（根节点最左，层号 = maxDepth）
+    const levelOf = {};
+    (function assignLevel(key, level) {
+      if (levelOf[key] !== undefined || !nodes.has(key)) return;
+      levelOf[key] = level;
+      const rel = relations[key];
+      if (!rel) return;
+      if (rel.motherKey) assignLevel(rel.motherKey, level - 1);
+      if (rel.fatherKey) assignLevel(rel.fatherKey, level - 1);
+    })(rootKey, maxDepth);
+
+    // 同一代统一宽度（取该代最宽节点），保证大括号两端对齐
+    const colWidth = {};
+    nodes.forEach((node, key) => {
+      const lv = levelOf[key];
+      if (lv === undefined) return;
+      colWidth[lv] = Math.max(colWidth[lv] || 0, nodeWidthOf(node, key === rootKey));
+    });
+
+    function halfW(key) {
+      const lv = levelOf[key];
+      const w = (lv !== undefined && colWidth[lv]) ? colWidth[lv] : NODE_MIN_W;
+      return w / 2;
+    }
 
     // ===== 紧凑布局（纵向轴做子树测量）=====
     // 父母两棵子树紧邻排列，亲子横线落在婚配竖线的 1/8、1/4、3/8、1/2… 档位
@@ -9467,13 +9603,24 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     const rootExt = extents[rootKey];
 
     const PAD = 24;
+    // 各代列的左边界与中心 x（从根节点所在的最右列向左依次排布）
+    const xLeft = {};
+    xLeft[maxDepth] = PAD;
+    for (let lv = maxDepth - 1; lv >= 0; lv--) {
+      xLeft[lv] = xLeft[lv + 1] + (colWidth[lv + 1] || NODE_MIN_W) + COL_GAP;
+    }
+    const centerX = {};
+    for (let lv = 0; lv <= maxDepth; lv++) {
+      centerX[lv] = xLeft[lv] + (colWidth[lv] || NODE_MIN_W) / 2;
+    }
+
     const positions = {};
     const placed = new Set();
     function place(key, centerY, level) {
       if (placed.has(key) || !nodes.has(key)) return;
       placed.add(key);
       positions[key] = {
-        x: PAD + (maxDepth - level) * COL_STEP + NODE_W / 2,
+        x: centerX[level] !== undefined ? centerX[level] : (PAD + NODE_MIN_W / 2),
         y: centerY + PAD + rootExt.T,
         level
       };
@@ -9501,7 +9648,7 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
       const fPos = rel.fatherKey ? positions[rel.fatherKey] : null;
       if (mPos && fPos) {
         // 父母同列上下排列：括号两端贴住两人左边缘，中间尖端向左指向孩子
-        const xe = mPos.x - NODE_W / 2;
+        const xe = mPos.x - halfW(rel.motherKey);
         const xs = xe - 12;
         const nubX = xs - 10;
         const yTop = mPos.y;
@@ -9518,20 +9665,20 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
         // 尖端到孩子右边缘的短横线
         connectors.push({
           type: 'link',
-          d: `M ${nubX} ${yMid} L ${child.x + NODE_W / 2} ${yMid}`
+          d: `M ${nubX} ${yMid} L ${child.x + halfW(childKey)} ${yMid}`
         });
       } else if (mPos || fPos) {
         // 单亲：水平直连
         const par = mPos || fPos;
         connectors.push({
           type: 'link',
-          d: `M ${par.x - NODE_W / 2} ${child.y} L ${child.x + NODE_W / 2} ${child.y}`
+          d: `M ${par.x - halfW(rel.motherKey || rel.fatherKey)} ${child.y} L ${child.x + halfW(childKey)} ${child.y}`
         });
       }
     });
 
     // ===== 渲染 =====
-    const totalWidth = maxDepth * COL_STEP + NODE_W + PAD * 2;
+    const totalWidth = xLeft[0] + (colWidth[0] || NODE_MIN_W) + PAD;
     const totalHeight = rootExt.T + rootExt.B + PAD * 2;
 
     let html = `<div class="tree-canvas" style="width:${totalWidth}px;height:${totalHeight}px;">`;
@@ -9544,9 +9691,8 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
     nodes.forEach((node, key) => {
       if (!positions[key]) return;
       const pos = positions[key];
-      const genderIcon = node.gender === '雌' || node.gender === '雌性' ? '♀' :
-                         node.gender === '雄' || node.gender === '雄性' ? '♂' : '';
-      const seenIcon = node.seen ? '<span class="seen">👀</span>' : '';
+      const genderIcon = genderIconOf(node.gender);
+      const nodeW = colWidth[levelOf[key]] || NODE_MIN_W;
       const cls = [
         'tree-node',
         key === rootKey ? 'current' : '',
@@ -9560,8 +9706,8 @@ body { background: linear-gradient(160deg, rgb(245, 240, 230) 0%, rgb(232, 239, 
         ? `<img class="tree-avatar" src="${node.photo}" alt="" />`
         : `<span class="tree-avatar ph">🐼</span>`;
 
-      html += `<div class="${cls}" style="left:${pos.x}px;top:${pos.y}px;${cursor}" ${clickAttr} title="${safeName}">
-        ${avatarHtml}<span class="tree-name">${node.name}</span>${seenIcon}${genderIcon ? `<span class="gender">${genderIcon}</span>` : ''}
+      html += `<div class="${cls}" style="left:${pos.x}px;top:${pos.y}px;width:${nodeW}px;${cursor}" ${clickAttr} title="${safeName}">
+        ${avatarHtml}<span class="tree-name">${node.name}</span>${genderIcon ? `<span class="gender">${genderIcon}</span>` : ''}
       </div>`;
     });
 
